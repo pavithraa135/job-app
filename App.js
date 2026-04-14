@@ -1,20 +1,88 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createDrawerNavigator } from '@react-navigation/drawer';
 
-export default function App() {
+import Login from './screens/Login';
+import Dashboard from './screens/Dashboard';
+import Profile from './screens/Profile';
+import AppliedJobs from './screens/AppliedJobs';
+import JobDetails from './screens/JobDetails';
+import CustomDrawer from './components/CustomDrawer';
+
+const Drawer = createDrawerNavigator();
+
+function DrawerScreens({ user, logout }) {
+
+  const [appliedJobs, setAppliedJobs] = useState([]);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <Drawer.Navigator
+      drawerContent={(props) => (
+        <CustomDrawer
+          {...props}
+          user={user}
+          name="Pavithraa"
+          logout={logout}
+        />
+      )}
+    >
+
+      <Drawer.Screen name="Dashboard">
+        {(props) => (
+          <Dashboard
+            {...props}
+            user={user}
+            applyJob={(job) => setAppliedJobs((prev) => [...prev, job])}
+          />
+        )}
+      </Drawer.Screen>
+
+      <Drawer.Screen name="JobDetails">
+        {(props) => (
+          <JobDetails
+            {...props}
+            applyJob={(job) => setAppliedJobs((prev) => [...prev, job])}
+          />
+        )}
+      </Drawer.Screen>
+
+      <Drawer.Screen name="AppliedJobs">
+        {(props) => <AppliedJobs {...props} jobs={appliedJobs} />}
+      </Drawer.Screen>
+
+      <Drawer.Screen name="Profile">
+        {(props) => <Profile {...props} user={user} />}
+      </Drawer.Screen>
+
+      <Drawer.Screen
+        name="Logout"
+        component={() => null}
+        listeners={{
+          focus: () => logout()
+        }}
+      />
+
+    </Drawer.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState("");
+
+  return (
+    <NavigationContainer>
+      {isLoggedIn ? (
+        <DrawerScreens user={user} logout={() => setIsLoggedIn(false)} />
+      ) : (
+        <Login
+          onLogin={(username) => {
+            setUser(username);
+            setIsLoggedIn(true);
+          }}
+        />
+      )}
+    </NavigationContainer>
+  );
+}
